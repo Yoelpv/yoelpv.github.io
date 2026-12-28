@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Instalar el Manual del Oriaté</title>
+<meta name="theme-color" content="#2b1d14">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<style>
+:root{color-scheme:dark}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#2b1d14;color:#f4ead8;font:18px/1.5 system-ui,sans-serif;padding:24px;box-sizing:border-box}
+main{width:100%;max-width:380px;display:grid;gap:18px;text-align:center}
+img{width:120px;height:120px;margin:auto;border-radius:28px;box-shadow:0 0 0 2px #6b5640}
+h1{font-size:30px;line-height:1.1;margin:0}
+p{margin:0;color:#e2d4ba}
+b{color:#fff}
+.b{display:block;font:700 20px/1.2 system-ui,sans-serif;padding:18px;border:0;border-radius:14px;background:#3fbf8f;color:#08281c;text-decoration:none;cursor:pointer}
+.l{color:#cdb98f;padding:10px}
+</style>
+</head>
+<body>
+<main>
+<img src="icon-192.png" alt="">
+<h1>Manual del Oriaté</h1>
+<button class="b" id="go" hidden>Instalar en el móvil</button>
+<p id="msg" role="status">Preparando…</p>
+<a class="b" id="chrome" hidden href="intent://yoelpv.github.io/oriate/instalar.html#Intent;scheme=https;package=com.android.chrome;end">Abrir en Chrome</a>
+<a class="l" href="./">Entrar sin instalar</a>
+</main>
+<script>
+const $=id=>document.getElementById(id),ua=navigator.userAgent;
+let ev=null,done=false;
+const say=t=>{$("msg").innerHTML=t};
+const samsung=/SamsungBrowser/.test(ua),android=/Android/.test(ua),ios=/iPhone|iPad/.test(ua);
+function manual(){
+  if(ev||done)return;
+  if(samsung)say("Toca el menú <b>☰</b> de abajo, luego <b>Añadir a</b> (o <b>Añadir página a</b>) y elige <b>Pantalla de inicio</b>.");
+  else if(ios)say("En Safari, toca <b>Compartir</b> y luego <b>Añadir a pantalla de inicio</b>.");
+  else if(android){say("Toca los <b>tres puntitos ⋮</b> de arriba y elige <b>Instalar aplicación</b> o <b>Añadir a pantalla de inicio</b>. Si no ves los puntitos, toca este botón:");$("chrome").hidden=false}
+  else say("Abre el menú del navegador y elige <b>Instalar</b>.");
+}
+if(matchMedia("(display-mode: standalone)").matches){done=true;say("Ya la tienes instalada.")}
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;$("go").hidden=false;$("chrome").hidden=true;say("Toca el botón y acepta. El icono <b>Oriaté</b> saldrá en tu móvil.")});
+addEventListener("appinstalled",()=>{done=true;ev=null;$("go").hidden=true;$("chrome").hidden=true;say("Instalada. Busca el icono <b>Oriaté</b> en tu pantalla de inicio o entre tus aplicaciones.")});
+$("go").addEventListener("click",async()=>{if(!ev)return;const e=ev;ev=null;$("go").hidden=true;e.prompt();const r=await e.userChoice;
+  if(r.outcome==="accepted"){done=true;say("Instalando… En unos segundos saldrá el icono <b>Oriaté</b>.")}else manual()});
+setTimeout(manual,4000);
+</script>
+</body>
+</html>
